@@ -324,3 +324,6 @@ wp-config.php
 playwright-report/
 test-results/
 artifacts/
+
+# Built packages
+/*.zip
