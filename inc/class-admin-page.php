@@ -40,7 +40,7 @@ class Admin_Page {
 		$phrases = isset( $_POST['phrases'] ) ? Rules::parse_phrases( sanitize_textarea_field( wp_unslash( $_POST['phrases'] ) ) ) : array();
 		$post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
 
-		if ( ! $phrases || ! $post_id || ! get_post( $post_id ) ) {
+		if ( ! $phrases || ! $post_id || 'page' !== get_post_type( $post_id ) ) {
 			$this->redirect( 'invalid' );
 		}
 
