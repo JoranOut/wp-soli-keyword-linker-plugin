@@ -11,7 +11,8 @@ const ADMIN_USER = 'admin';
 const ADMIN_PASSWORD = 'password';
 
 /** Fragments of paths that identify this plugin's own PHP files. */
-const PLUGIN_PHP_FILES = 'wp-soli-keyword-linker-plugin\\.php|inc/class-[a-z-]+\\.php';
+const PLUGIN_PHP_FILES =
+	'wp-soli-keyword-linker-plugin\\.php|inc/class-[a-z-]+\\.php|wp-soli-keyword-linker-plugin/updater\\.php';
 
 /** Diagnostics that are never acceptable, wherever they come from. */
 const FATAL_ERROR_PATTERN = /Fatal error|Parse error/i;
