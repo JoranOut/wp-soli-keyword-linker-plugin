@@ -23,3 +23,5 @@ Links configured keywords to pages while editing, and styles content links.
 ## Testing
 
 `npm run test:e2e`. Ports are pinned to 8912 (dev) and 8913 (tests). REST goes through `?rest_route=` because wp-env uses plain permalinks. The editor canvas is an iframe; use `page.frameLocator('iframe[name="editor-canvas"]')`.
+
+The tests environment maps `e2e/fixtures/mu-plugins` as its mu-plugins folder: `mock-github-releases.php` answers the updater's GitHub calls (scenarios via `?soli_reset_updates=1&soli_mock_scenario=...`) and `updater-probe.php` runs the updater's hooks and returns JSON. Both stay out of the zip. `updater-hardening.spec.js` logs in over HTTP because the form-filling login helper flakes under load.
