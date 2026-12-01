@@ -95,7 +95,7 @@ class Rules {
 
 	/**
 	 * Rules as the editor script needs them: resolved URL and title, published
-	 * targets only, longest phrases first so "Klein Orkest" wins over "Orkest".
+	 * pages only, longest phrases first so "Klein Orkest" wins over "Orkest".
 	 *
 	 * @return array<int, array{phrases: string[], postId: int, url: string, title: string}>
 	 */
@@ -103,7 +103,8 @@ class Rules {
 		$rules = array();
 		foreach ( $this->all() as $rule ) {
 			$post = get_post( $rule['post_id'] );
-			if ( ! $post || 'publish' !== $post->post_status ) {
+			// Rules saved before targets were limited to pages may point at any post type.
+			if ( ! $post || 'page' !== $post->post_type || 'publish' !== $post->post_status ) {
 				continue;
 			}
 

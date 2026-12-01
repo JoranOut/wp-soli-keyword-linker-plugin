@@ -1,3 +1,4 @@
+const { execFileSync } = require( 'child_process' );
 const { test, expect } = require( '@playwright/test' );
 const {
 	loginAndGetNonce,
@@ -9,9 +10,10 @@ const {
 
 test.describe( 'Tools → Keyword links', () => {
 	let target;
+	let nonce;
 
 	test.beforeEach( async ( { page } ) => {
-		const nonce = await loginAndGetNonce( page );
+		nonce = await loginAndGetNonce( page );
 		target = await createContent( page, nonce, { title: 'Target ' + Date.now() } );
 		await deleteAllRules( page );
 	} );
@@ -51,6 +53,46 @@ test.describe( 'Tools → Keyword links', () => {
 		await page.click( '#submit' );
 		await page.waitForURL( /notice=invalid/ );
 		await expect( page.locator( '.notice-error' ) ).toContainText( 'Enter at least one phrase' );
+	} );
+
+	test( 'refuses a target that is not a page', async ( { page } ) => {
+		const post = await createContent( page, nonce, { type: 'posts', title: 'Not a page ' + Date.now() } );
+
+		await page.goto( '/wp-admin/tools.php?page=soli-keyword-linker' );
+		const form = page.locator( 'form[action$="admin-post.php"]' );
+		const fields = Object.fromEntries(
+			await form.locator( 'input[type="hidden"]' ).evaluateAll( ( inputs ) =>
+				inputs.map( ( input ) => [ input.name, input.value ] )
+			)
+		);
+		const response = await page.request.post( '/wp-admin/admin-post.php', {
+			form: { ...fields, phrases: 'harmonie', post_id: String( post.id ) },
+		} );
+
+		expect( response.url() ).toMatch( /notice=invalid/ );
+		await page.goto( response.url() );
+		await expect( page.locator( '.notice-error' ) ).toContainText( 'choose a page' );
+		await expect( page.locator( '#soli-keyword-linker-rules' ) ).toContainText( 'No rules yet.' );
+	} );
+
+	test( 'a stored rule pointing at a non-page is not sent to the editor', async ( { page } ) => {
+		// Shelling out to wp-env takes several seconds.
+		test.setTimeout( 120000 );
+		const post = await createContent( page, nonce, { type: 'posts', title: 'Legacy ' + Date.now() } );
+		const rules = [
+			{ id: 'legacy-post', phrases: [ 'bigband' ], post_id: post.id },
+			{ id: 'page', phrases: [ 'harmonie' ], post_id: target.id },
+		];
+		execFileSync(
+			'npx',
+			[ '@wordpress/env', 'run', 'tests-cli', 'wp', 'option', 'update', 'soli_keyword_linker_rules', JSON.stringify( rules ), '--format=json' ],
+			{ stdio: 'pipe' }
+		);
+
+		await page.goto( '/wp-admin/post-new.php' );
+		await page.waitForFunction( () => !! window.soliKeywordLinker );
+		const targets = await page.evaluate( () => window.soliKeywordLinker.rules.map( ( rule ) => rule.postId ) );
+		expect( targets ).toEqual( [ target.id ] );
 	} );
 
 	test( 'delete without a nonce is refused', async ( { page } ) => {
