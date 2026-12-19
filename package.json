@@ -32,7 +32,7 @@
     "@wordpress/env": "^12.1.0",
     "@wordpress/i18n": "^7.0.0",
     "@wordpress/rich-text": "^9.0.0",
-    "@wordpress/scripts": "^37.0.0",
+    "@wordpress/scripts": "^38.0.0",
     "archiver": "^8.0.0"
   }
 }
