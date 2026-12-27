@@ -1,7 +1,7 @@
 /**
  * Content links as a guitar string.
  *
- * Every text link in post content gets a thick red line underneath, drawn as
+ * Every text link in post content gets a thick maroon line underneath, drawn as
  * an SVG background so it can move. On hover the background swaps to the same
  * SVG with a built-in SMIL animation, which makes the string vibrate for as
  * long as the pointer stays on the link, while two notes fly out of the string
@@ -10,23 +10,27 @@
  * image, a card of spans) are left alone.
  *
  * The line colour lives inside the data URIs, so `--soli-keyword-link-color`
- * only affects the notes; change the `stroke` in both URIs to recolour the
- * string.
+ * only affects the notes; change the `stroke` in the URIs to recolour the
+ * string. Links on dark grounds get the cream variant. Agenda rows, breadcrumbs
+ * and anything inside `.soli-no-string` keep a plain link.
  *
  * The SVGs are generated; the string is a quadratic curve whose control point
  * moves between +4 and -4 on a 100x20 viewBox that stretches to the link's
  * width. `vector-effect: non-scaling-stroke` keeps the stroke 3px regardless.
  */
 
-$string-rest: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -10 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0,0 Q50,0 100,0' fill='none' stroke='%23d10000' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'%3E%3C/path%3E%3C/svg%3E");
-$string-vibrating: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -10 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0,0 Q50,0 100,0' fill='none' stroke='%23d10000' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'%3E%3Canimate attributeName='d' values='M0,0 Q50,0 100,0;M0,0 Q50,4 100,0;M0,0 Q50,0 100,0;M0,0 Q50,-4 100,0;M0,0 Q50,0 100,0' dur='0.25s' repeatCount='indefinite' calcMode='spline' keySplines='0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1'/%3E%3C/path%3E%3C/svg%3E");
+$string-rest: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -10 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0,0 Q50,0 100,0' fill='none' stroke='%237a1f2b' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'%3E%3C/path%3E%3C/svg%3E");
+$string-vibrating: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -10 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0,0 Q50,0 100,0' fill='none' stroke='%237a1f2b' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'%3E%3Canimate attributeName='d' values='M0,0 Q50,0 100,0;M0,0 Q50,4 100,0;M0,0 Q50,0 100,0;M0,0 Q50,-4 100,0;M0,0 Q50,0 100,0' dur='0.25s' repeatCount='indefinite' calcMode='spline' keySplines='0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1'/%3E%3C/path%3E%3C/svg%3E");
+$string-rest-light: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -10 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0,0 Q50,0 100,0' fill='none' stroke='%23faf6ee' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'%3E%3C/path%3E%3C/svg%3E");
+$string-vibrating-light: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -10 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0,0 Q50,0 100,0' fill='none' stroke='%23faf6ee' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'%3E%3Canimate attributeName='d' values='M0,0 Q50,0 100,0;M0,0 Q50,4 100,0;M0,0 Q50,0 100,0;M0,0 Q50,-4 100,0;M0,0 Q50,0 100,0' dur='0.25s' repeatCount='indefinite' calcMode='spline' keySplines='0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1'/%3E%3C/path%3E%3C/svg%3E");
 
-$excluded-ancestors: ":is(h1, h2, h3, h4, h5, h6)";
+$excluded-ancestors: ":is(h1, h2, h3, h4, h5, h6, .soli-no-string, .soli-block-event-list, .soli-breadcrumb, .soli-group-hero-back)";
+$dark-grounds: ":is(.soli-band-dark, .soli-card-ink, .wp-block-cover)";
 $inline-formatting: "strong, em, b, i, s, code, mark, sub, sup";
 $text-link: ":not(.wp-block-button__link):not(.wp-element-button):not(#{$excluded-ancestors} a):not(:has(:not(#{$inline-formatting})))";
 
 :root {
-	--soli-keyword-link-color: #d10000;
+	--soli-keyword-link-color: #7a1f2b;
 }
 
 @keyframes soli-keyword-note-left {
@@ -97,6 +101,31 @@ $text-link: ":not(.wp-block-button__link):not(.wp-element-button):not(#{$exclude
 					&::before,
 					&::after {
 						animation: none;
+					}
+				}
+			}
+		}
+	}
+}
+
+// Links on dark grounds (coloured bands, ink cards, covers) get a cream string.
+.wp-block-post-content,
+.entry-content,
+.editor-styles-wrapper {
+	#{$dark-grounds} {
+		p a,
+		li a {
+			&#{$text-link} {
+				background-image: $string-rest-light;
+
+				&:hover {
+					color: inherit;
+					background-image: $string-vibrating-light;
+				}
+
+				@media (prefers-reduced-motion: reduce) {
+					&:hover {
+						background-image: $string-rest-light;
 					}
 				}
 			}
